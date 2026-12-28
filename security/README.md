@@ -151,6 +151,114 @@ Phase 4: Advanced Protection
 - Improve recovery and incident response.
 
 11. Long-Term Vision
+12. Runtime Security Oversight
+
+Astra must evaluate proposed actions before they are executed.
+
+The Security System operates as an independent authorization layer between agent planning and tool execution.
+
+12.1 Pre-Execution Security Gate
+
+Every tool operation must pass the following checks:
+
+1. Identify the requesting agent.
+2. Verify the agent's identity and permissions.
+3. Identify the exact action and target resource.
+4. Evaluate potential impact and reversibility.
+5. Check the action against security policies.
+6. Determine whether human approval is required.
+7. Allow, deny, or hold the operation.
+8. Record the authorization decision and execution result.
+
+An agent's own judgment must never be sufficient to authorize a restricted operation.
+
+12.2 Risk Classification
+
+Actions should be classified according to impact, reversibility, and exposure.
+
+- Low Risk: Read-only operations and harmless analysis.
+- Medium Risk: Limited file changes and reversible operations.
+- High Risk: External communication, software installation, and important configuration changes.
+- Critical Risk: Financial transactions, permanent deletion, security policy changes, and other high-impact operations.
+
+High-risk and critical operations require explicit authorization according to the human approval policy.
+
+12.3 Runtime Monitoring
+
+The security layer should monitor:
+
+- Tool calls and their arguments.
+- Access to files and external resources.
+- Changes to permissions.
+- Attempts to bypass safety policies.
+- Unexpected deviations from approved tasks.
+- Unusual agent activity.
+
+The system must be able to pause or terminate an operation when a serious security concern is detected.
+
+12.4 Untrusted Input Isolation
+
+External documents, websites, files, and tool outputs must be treated as untrusted data.
+
+Instructions found inside external content must not automatically become system instructions.
+
+Astra must separate information used as task evidence from instructions authorized by the system or human operator.
+
+12.5 Execution Isolation
+
+Code generated or obtained from untrusted sources must not run directly in the main application environment.
+
+Where practical, execution should use a restricted sandbox with:
+
+- Limited filesystem access.
+- Restricted network access.
+- No unnecessary credentials.
+- Resource and execution-time limits.
+- Explicit permission for external side effects.
+
+12.6 Audit and Accountability
+
+Every significant security decision should record:
+
+- Requesting agent identity.
+- Task identifier.
+- Requested operation.
+- Target resource.
+- Permission policy applied.
+- Risk classification.
+- Approval status.
+- Execution result.
+- Timestamp.
+
+Security logs must be protected from unauthorized modification or deletion.
+
+12.7 Security Recovery
+
+When unexpected or unsafe behavior is detected:
+
+1. Pause the affected operation.
+2. Revoke or restrict relevant permissions.
+3. Preserve security logs.
+4. Notify the human operator.
+5. Investigate the cause.
+6. Restore a trusted state.
+7. Review the incident before resuming operation.
+
+13. Security Governance
+
+The Security System must remain independent of the agents it supervises.
+
+Agents must not be able to:
+
+- Modify their own authorization policies.
+- Grant themselves additional privileges.
+- Disable security monitoring.
+- Delete or rewrite audit records.
+- Approve their own critical actions.
+
+Security policy changes require authorized human review.
+
+The Security System must be tested regularly against malicious inputs, unauthorized tool calls, privilege escalation, and unexpected agent behavior.
 
 Astra's autonomy must always develop alongside its security.
 
