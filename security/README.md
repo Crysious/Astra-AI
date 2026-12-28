@@ -150,14 +150,13 @@ Phase 4: Advanced Protection
 - Evaluate vulnerabilities.
 - Improve recovery and incident response.
 
-11. Long-Term Vision
-12. Runtime Security Oversight
+11. Runtime Security Oversight
 
 Astra must evaluate proposed actions before they are executed.
 
 The Security System operates as an independent authorization layer between agent planning and tool execution.
 
-12.1 Pre-Execution Security Gate
+11.1 Pre-Execution Security Gate
 
 Every tool operation must pass the following checks:
 
@@ -172,7 +171,7 @@ Every tool operation must pass the following checks:
 
 An agent's own judgment must never be sufficient to authorize a restricted operation.
 
-12.2 Risk Classification
+11.2 Risk Classification
 
 Actions should be classified according to impact, reversibility, and exposure.
 
@@ -183,7 +182,7 @@ Actions should be classified according to impact, reversibility, and exposure.
 
 High-risk and critical operations require explicit authorization according to the human approval policy.
 
-12.3 Runtime Monitoring
+11.3 Runtime Monitoring
 
 The security layer should monitor:
 
@@ -196,7 +195,7 @@ The security layer should monitor:
 
 The system must be able to pause or terminate an operation when a serious security concern is detected.
 
-12.4 Untrusted Input Isolation
+11.4 Untrusted Input Isolation
 
 External documents, websites, files, and tool outputs must be treated as untrusted data.
 
@@ -204,7 +203,7 @@ Instructions found inside external content must not automatically become system 
 
 Astra must separate information used as task evidence from instructions authorized by the system or human operator.
 
-12.5 Execution Isolation
+11.5 Execution Isolation
 
 Code generated or obtained from untrusted sources must not run directly in the main application environment.
 
@@ -216,7 +215,7 @@ Where practical, execution should use a restricted sandbox with:
 - Resource and execution-time limits.
 - Explicit permission for external side effects.
 
-12.6 Audit and Accountability
+11.6 Audit and Accountability
 
 Every significant security decision should record:
 
@@ -232,7 +231,7 @@ Every significant security decision should record:
 
 Security logs must be protected from unauthorized modification or deletion.
 
-12.7 Security Recovery
+11.7 Security Recovery
 
 When unexpected or unsafe behavior is detected:
 
@@ -244,7 +243,7 @@ When unexpected or unsafe behavior is detected:
 6. Restore a trusted state.
 7. Review the incident before resuming operation.
 
-13. Security Governance
+12. Security Governance
 
 The Security System must remain independent of the agents it supervises.
 
