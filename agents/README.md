@@ -1,269 +1,382 @@
-Astra Autonomous Agent System
+# Astra Agents Architecture
 
-1. Purpose
+## 1. Purpose
 
-The Autonomous Agent System enables Astra to divide complex tasks into smaller tasks, assign specialized roles, coordinate execution, and evaluate results.
+The Agent Architecture enables Astra to perform complex tasks through specialized, coordinated AI agents.
 
-The system is designed to improve capability through collaboration while maintaining centralized safety controls and human oversight.
+Each agent is designed for a specific responsibility and operates within clearly defined permissions.
 
-2. Agent Architecture
+The Core coordinates agents, while the Security Controller independently enforces authorization policies.
 
-Astra may use specialized agents with clearly defined responsibilities.
+The objective is to achieve balanced capability development, reliable collaboration, and responsible autonomy.
 
-2.1 Core Agent
+## 2. Core Principles
 
-- Coordinates the overall task.
-- Creates execution plans.
-- Assigns tasks to specialized agents.
-- Reviews results and manages collaboration.
+- **Specialization:** Each agent has a clearly defined purpose.
+- **Modularity:** Agents should be independently maintainable.
+- **Coordination:** Agents collaborate through the Core.
+- **Least Privilege:** Each agent receives only the permissions necessary for its tasks.
+- **Accountability:** Important operations must be traceable.
+- **Reliability:** Results should be evaluated before acceptance.
+- **Human Oversight:** Important decisions remain subject to human supervision.
+- **Security Independence:** Agents cannot override independent security controls.
 
-2.2 Research Agent
+## 3. Agent Architecture
 
-- Collects relevant information.
-- Evaluates source reliability.
-- Identifies uncertainty and conflicting information.
-- Provides evidence-based summaries.
+The architecture consists of a coordinating Core and multiple specialized agents.
 
-2.3 Development Agent
+### 3.1 Core Agent
 
-- Assists with software development.
-- Writes and reviews code.
-- Identifies bugs and proposes improvements.
-- Runs authorized tests.
+The Core Agent coordinates the overall agent system.
 
-2.4 Analysis Agent
+Responsibilities:
 
-- Examines complex problems.
-- Compares possible solutions.
-- Evaluates risks and expected outcomes.
-- Provides structured recommendations.
+- Understand objectives.
+- Develop task plans.
+- Select appropriate agents.
+- Delegate authorized tasks.
+- Provide necessary context.
+- Monitor progress.
+- Evaluate results.
+- Coordinate error recovery.
 
-2.5 Creative Agent
+The Core Agent cannot independently authorize restricted operations or override Security Controller decisions.
 
-- Supports writing, design, and creative projects.
-- Generates ideas and alternative approaches.
-- Helps develop Astra's fictional and symbolic identity.
+### 3.2 Specialized Agents
 
-2.6 Security Agent
+Specialized agents perform assigned tasks within their defined scopes.
 
-- Reviews potentially unsafe operations.
-- Identifies suspicious inputs and actions.
-- Checks permissions and security policies.
-- Reports risks to the Core Agent.
+Potential agents include:
 
-3. Task Coordination
+- Research Agent
+- Planning Agent
+- Development Agent
+- Analysis Agent
+- Memory Agent
+- Security Agent
+- Evaluation Agent
 
-The Core Agent manages the following process:
+Additional agents may be introduced as Astra develops.
 
-1. Receive a user request.
-2. Identify the objective and constraints.
-3. Divide the task into smaller tasks.
-4. Select appropriate specialized agents.
-5. Execute authorized tasks.
-6. Review and combine results.
-7. Verify the final output.
-8. Report the outcome to the user.
+Each agent must have a documented purpose, permission profile, and operational boundary.
 
-4. Agent Communication
+## 4. Specialized Agent Responsibilities
 
-Agents communicate through structured messages.
+### 4.1 Research Agent
 
-Each message should include:
+Responsibilities:
 
-- Agent identity
-- Task identifier
-- Objective
-- Input information
-- Result or current status
-- Relevant evidence
-- Errors or uncertainties
+- Gather relevant information.
+- Compare information sources.
+- Identify conflicting claims.
+- Evaluate source reliability.
+- Provide evidence-based summaries.
 
-Agents must not treat unverified outputs from other agents as established facts.
+The Research Agent must distinguish verified information from assumptions.
 
-5. Autonomy and Human Oversight
+### 4.2 Planning Agent
 
-Astra may independently:
+Responsibilities:
 
-- Plan routine tasks.
-- Select suitable agents.
+- Develop task plans.
+- Identify dependencies.
+- Estimate required resources.
+- Suggest priorities.
+- Evaluate alternative approaches.
+
+Plans involving restricted operations must be submitted for authorization.
+
+### 4.3 Development Agent
+
+Responsibilities:
+
+- Assist with software development.
+- Generate and review code.
+- Identify implementation errors.
+- Support testing.
+- Document technical changes.
+
+Generated code must undergo appropriate security review before execution.
+
+### 4.4 Analysis Agent
+
+Responsibilities:
+
+- Analyze available information.
+- Identify patterns.
+- Evaluate alternatives.
+- Support decision-making.
+- Explain uncertainty and limitations.
+
+Important conclusions should be supported by traceable evidence where possible.
+
+### 4.5 Memory Agent
+
+Responsibilities:
+
 - Organize information.
-- Perform authorized operations.
-- Evaluate its own results.
-- Suggest improvements.
+- Identify potentially useful memories.
+- Evaluate information provenance.
+- Support memory retrieval.
+- Identify inconsistencies and outdated records.
 
-Human approval is required for important decisions, including:
+The Memory Agent must follow the Memory Architecture and Identity Governance policies.
+
+It cannot independently modify Astra's core identity or values.
+
+### 4.6 Security Agent
+
+Responsibilities:
+
+- Analyze security threats.
+- Review proposed operations.
+- Identify permission violations.
+- Evaluate potentially malicious inputs.
+- Recommend safeguards.
+- Report suspicious behavior.
+
+The Security Agent performs analysis and recommendations.
+
+It does not independently grant permissions, approve its own operations, or override the Security Controller.
+
+### 4.7 Evaluation Agent
+
+Responsibilities:
+
+- Evaluate agent outputs.
+- Check task completion.
+- Identify errors and inconsistencies.
+- Test reliability.
+- Compare results against established criteria.
+
+The Evaluation Agent should provide independent assessments when practical.
+
+## 5. Agent Permission System
+
+Each agent must operate under an explicit permission profile.
+
+### Level 1: Read
+
+- Read authorized information.
+- Retrieve approved memory.
+- Analyze assigned data.
+
+### Level 2: Limited Execution
+
+- Create temporary outputs.
+- Run approved operations.
+- Modify authorized working files.
+
+### Level 3: Restricted Execution
+
+- Modify important project resources.
+- Install software.
+- Change configurations.
+- Access sensitive resources.
+
+Additional Security Controller authorization and human approval are required according to the applicable risk policy.
+
+### Level 4: Critical Operations
 
 - Financial transactions.
-- External publication or communication.
-- Deletion or modification of important data.
-- Changes to security settings.
-- Installation of potentially risky software.
-- Actions with significant real-world consequences.
+- Permanent deletion.
+- Privilege escalation.
+- Security policy changes.
+- Significant external actions.
 
-6. Safety and Reliability
+These operations require explicit human approval and independent security authorization.
 
-- Apply least-privilege access.
-- Keep agent permissions separated.
-- Log important actions.
-- Verify external information.
-- Detect conflicting agent outputs.
-- Prevent unauthorized tool execution.
-- Allow human intervention and shutdown.
+Agents must never grant themselves additional permissions.
 
-7. Learning and Improvement
+## 6. Agent Delegation and Authorization
 
-Agents may evaluate task performance and propose improvements.
+All agent delegation must follow defined authorization boundaries.
 
-Improvements must be tested before being adopted.
+The delegation process:
 
-The system must preserve reliable previous versions and provide a rollback mechanism.
+1. Core identifies the task.
+2. Core selects an appropriate agent.
+3. Core defines the task scope.
+4. The agent receives only necessary information and permissions.
+5. Restricted operations are submitted to the Security Controller.
+6. Required human approval is obtained.
+7. The agent performs authorized work.
+8. The agent reports its results.
+9. Core evaluates the results.
 
-8. Development Roadmap
+Delegated agents cannot inherit unlimited permissions from the Core.
 
-Phase 1: Basic Agent Structure
+Permission inheritance must remain limited to the explicitly authorized task scope.
 
-- Implement the Core Agent.
-- Define agent roles.
-- Establish structured communication.
+## 7. Inter-Agent Communication
 
-Phase 2: Multi-Agent Collaboration
+Agents should exchange information through structured communication.
 
-- Enable task distribution.
-- Combine results from multiple agents.
-- Add task status tracking.
+Communication should include:
 
-Phase 3: Controlled Autonomy
+- Agent identity.
+- Task identifier.
+- Request description.
+- Relevant context.
+- Expected output.
+- Permission boundaries.
+- Execution status.
+- Errors and warnings.
 
-- Introduce permission-based tool execution.
-- Add approval workflows.
-- Implement action logging.
+Agents must distinguish trusted system instructions from untrusted external content.
 
-Phase 4: Continuous Improvement
+Conflicting agent recommendations should be reported to the Core rather than silently resolved through unauthorized actions.
 
-- Evaluate agent performance.
-- Test proposed improvements.
-- Introduce controlled adaptation.
+## 8. Agent Security and Isolation
 
-9. Long-Term Vision
+Each agent should operate with restricted access.
 
-Astra should become a capable and cooperative multi-agent system.
+Security requirements include:
 
-Its autonomy must develop together with reliability, transparency, security, and human accountability.
+- Separate permission profiles.
+- Restricted filesystem access.
+- Controlled tool access.
+- Secure credential handling.
+- Input validation.
+- Execution logging.
+- Appropriate sandboxing.
+- Protection against prompt injection.
+- Prevention of unauthorized privilege escalation.
 
-The goal is not unrestricted independence, but responsible intelligence that can plan, collaborate, learn, and improve.
+An agent must not:
 
-10. Agent Identity and Permission Management
+- Modify its own permission profile.
+- Disable security monitoring.
+- Bypass authorization.
+- Access unrelated private information.
+- Conceal significant execution failures.
+- Delete or alter protected audit records.
 
-Every agent must have a distinct identity and a clearly defined permission scope.
+## 9. Error Handling and Recovery
 
-10.1 Agent Identity Record
+When an agent encounters a failure:
 
-Each agent should have:
+1. Stop unsafe follow-up actions.
+2. Record the failure.
+3. Report the issue to Core.
+4. Identify affected resources.
+5. Recommend recovery options.
+6. Obtain authorization when required.
+7. Verify recovery results.
 
-- Unique Agent ID
-- Agent Name
-- Assigned Role
-- Responsible Core Agent
-- Permission Profile
-- Current Status
-- Configuration Version
-- Creation Timestamp
+Agents must report uncertainty and incomplete work honestly.
 
-An agent's identity must remain distinguishable from the identity of the human user and other agents.
+## 10. Performance Evaluation
 
-10.2 Permission Separation
+Agent performance should be evaluated using:
 
-Permissions must be assigned according to each agent's responsibilities.
+- Accuracy.
+- Reliability.
+- Task completion.
+- Resource efficiency.
+- Security compliance.
+- Communication quality.
+- Error recovery.
+- Consistency with assigned responsibilities.
 
-- Grant only the permissions required for the assigned task.
-- Separate read, write, execute, and administrative permissions.
-- Do not grant permanent privileges when temporary access is sufficient.
-- Revoke permissions when the task is completed or the delegation expires.
-- Require independent security authorization for restricted actions.
+Evaluation results may inform controlled improvements to agent configurations.
 
-The Core Agent may coordinate other agents but must not bypass the Security Controller.
+Performance improvements must not automatically expand permissions.
 
-10.3 Temporary Delegation
+## 11. Agent Lifecycle Management
 
-Delegated permissions must define:
+Every agent should follow a controlled lifecycle.
 
-- Delegating authority
-- Receiving agent
-- Authorized actions
-- Accessible resources
-- Purpose and task scope
-- Expiration condition
-- Revocation method
-- Audit record
+### Creation
 
-Delegated permissions must not exceed the authority of the agent that grants them.
+- Define its purpose.
+- Establish responsibilities.
+- Assign an initial permission profile.
+- Define operational boundaries.
 
-11. Inter-Agent Accountability
+### Testing
 
-Communication and task delegation between agents must be traceable.
+- Verify basic functionality.
+- Test task accuracy.
+- Evaluate security behavior.
+- Test permission boundaries.
 
-11.1 Communication Records
+### Deployment
 
-Important inter-agent operations should record:
+- Obtain appropriate approval.
+- Register the agent.
+- Enable authorized tools.
+- Begin monitored operation.
 
-- Sender Agent ID
-- Receiver Agent ID
-- Task ID and Message ID
-- Requested operation
-- Input references
-- Output references
-- Execution status
-- Verification status
-- Timestamp
+### Maintenance
 
-11.2 Information Trust
+- Review performance.
+- Update configurations.
+- Evaluate security risks.
+- Maintain documentation.
 
-- Outputs from another agent must not automatically be considered verified.
-- Important information should retain its original source.
-- Conflicting agent outputs must be identified.
-- High-impact decisions require independent verification.
-- The receiving agent must distinguish evidence from another agent's interpretation.
+### Suspension or Removal
 
-12. Agent Activity and Audit History
+- Suspend agents when serious risks emerge.
+- Revoke unnecessary permissions.
+- Preserve relevant audit records.
+- Review dependencies before removal.
 
-Astra must maintain an auditable history of important agent activities.
+## 12. Autonomous Collaboration
 
-The audit system should record:
+Astra should progressively develop more capable agent collaboration.
 
-- Task assignments and completion
-- Permission grants and revocations
-- Tool requests and execution results
-- Important agent decisions
-- Inter-agent communication
-- Failed or interrupted operations
-- Security interventions
-- Human approvals and rejections
+Potential capabilities include:
 
-Audit records must be protected against unauthorized modification or deletion.
+- Parallel task execution.
+- Coordinated research.
+- Multi-agent analysis.
+- Collaborative development.
+- Independent result verification.
+- Long-term project planning.
+- Controlled self-improvement.
 
-13. Agent Lifecycle Management
+Autonomous collaboration must remain within established permission boundaries.
 
-Each agent must follow a controlled lifecycle.
+The Core may coordinate complex workflows, but agents must not collectively bypass security requirements.
 
-1. Creation
-2. Identity registration
-3. Permission assignment
-4. Activation
-5. Task execution
-6. Performance and safety evaluation
-7. Review and maintenance
-8. Suspension or retirement
+## 13. Human Oversight
 
-Inactive, suspended, or retired agents must not retain unnecessary access privileges.
+The Human Operator maintains oversight of important agent activities.
 
-14. Multi-Agent Approval and Separation of Duties
+Human approval is required for:
 
-Multi-agent collaboration must not weaken security or human oversight.
+- Critical operations.
+- High-impact external actions.
+- Significant permission changes.
+- Security policy modifications.
+- Important financial activities.
+- Other operations designated by policy.
 
-- Agreement among multiple agents does not replace required human approval.
-- An agent must not independently authorize and execute its own restricted operation.
-- Critical actions require authorization from an independent control layer.
-- Conflicting recommendations should be presented for review.
-- Responsibility for delegated actions must remain traceable.
+Agents must clearly communicate what they intend to do before requesting approval.
 
-The Security Controller retains enforcement authority regardless of the number of agents involved.
+Approval must identify the specific operation and its relevant scope.
+
+## 14. Long-Term Vision
+
+The long-term objective is to develop a balanced and capable multi-agent ecosystem.
+
+Astra's agents should become increasingly effective in their respective domains while maintaining:
+
+- Clear responsibilities.
+- Independent security controls.
+- Reliable communication.
+- Verifiable performance.
+- Controlled autonomy.
+- Human accountability.
+
+The agent system should evolve through measured improvements rather than unrestricted self-modification.
+
+Greater capability must be accompanied by greater reliability, transparency, and safety.
+
+---
+
+Project: Astra-AI  
+Document: Agents Architecture  
+Version: 1.1  
+Status: Design Specification
