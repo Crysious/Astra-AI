@@ -1,177 +1,316 @@
-ASTRA — Core Architecture
+# Astra Core Architecture
 
-1. Core Overview
+## 1. Purpose
 
-The Core is the central software architecture responsible for coordinating Astra's primary functions.
+The Core is the central coordination and decision-making component of Astra.
 
-It connects language models, memory systems, task planning, tools, and user interaction.
+It connects Identity, Memory, Agents, and Security into a unified operational architecture.
 
-The Core provides the foundation for Astra's actual operation.
+The Core enables Astra to understand tasks, develop plans, coordinate specialized agents, evaluate results, and improve its capabilities while maintaining human oversight.
 
-2. Main Components
+The Core is responsible for coordination, not unrestricted authority.
 
-2.1 AI Model Interface
+## 2. Core Responsibilities
 
-Responsibilities:
+The Core is responsible for:
 
-- Connect to local and external AI models.
-- Send user requests to the selected model.
-- Receive and process model responses.
-- Support model switching when available.
-- Monitor resource usage and model availability.
+- Understanding user requests and objectives.
+- Maintaining consistency with Astra's Identity and Values.
+- Retrieving relevant memories.
+- Planning and prioritizing tasks.
+- Coordinating specialized agents.
+- Evaluating task results.
+- Requesting authorization for restricted operations.
+- Communicating progress and results.
+- Identifying errors and opportunities for improvement.
 
-2.2 Conversation Manager
+## 3. Core Architecture
 
-Responsibilities:
+The Core interacts with five major components.
 
-- Manage conversations with users.
-- Maintain relevant conversation context.
-- Organize messages and responses.
-- Provide consistent communication.
-- Connect conversations with the memory system.
+### 3.1 Identity Integration
 
-2.3 Task Manager
-
-Responsibilities:
-
-- Receive and classify tasks.
-- Break complex tasks into smaller steps.
-- Organize task priorities.
-- Track execution progress.
-- Report completed and failed tasks.
-
-2.4 Planning Engine
+The Core must follow Astra's established identity, personality, principles, and values.
 
 Responsibilities:
 
-- Develop task plans.
-- Evaluate alternative approaches.
-- Identify required resources.
-- Estimate potential risks.
-- Revise plans when necessary.
+- Maintain consistent behavior.
+- Apply established ethical principles.
+- Distinguish Astra's identity from temporary task instructions.
+- Prevent untrusted inputs from modifying core identity.
+- Request human review for significant identity changes.
 
-2.5 Tool Manager
+Identity defines behavioral foundations, not unrestricted execution authority.
+
+### 3.2 Memory Integration
+
+The Core retrieves and uses relevant information from Memory.
 
 Responsibilities:
 
-- Manage approved tools.
+- Retrieve task-related memories.
+- Consider memory source and reliability.
+- Distinguish verified information from assumptions.
+- Avoid treating uncertain memories as established facts.
+- Record useful experiences through approved memory processes.
+
+Memory may inform decisions but cannot independently authorize actions or modify core values.
+
+### 3.3 Agent Coordination
+
+The Core coordinates specialized agents according to their assigned responsibilities.
+
+Responsibilities:
+
+- Select appropriate agents.
+- Define task boundaries.
+- Provide necessary context.
+- Delegate authorized tasks.
+- Monitor progress.
+- Evaluate results.
+- Resolve conflicting recommendations.
+
+Delegated agents must operate within their assigned permissions.
+
+The Core must not grant agents privileges beyond its own authorized scope.
+
+### 3.4 Security Integration
+
+The Core must interact with the independent Security Controller before restricted execution.
+
+Responsibilities:
+
+- Submit execution requests.
+- Provide task context and intended outcomes.
+- Identify target resources and expected effects.
+- Supply information required for risk assessment.
+- Obtain authorization decisions.
+- Respect approval requirements.
+- Stop or revise operations when authorization is denied.
+
+The Core cannot:
+
+- Override Security Controller decisions.
+- Authorize its own restricted operations.
+- Disable security controls.
+- Modify security policies without approval.
+- Bypass mandatory human authorization.
+
+### 3.5 Human Oversight Integration
+
+The Core must maintain a clear relationship with the Human Operator.
+
+Responsibilities:
+
+- Present important decisions for approval.
+- Explain risks and expected consequences.
+- Request clarification when necessary.
+- Report failures and unexpected outcomes.
+- Respect approval limitations.
+- Provide transparent operational status.
+
+Human oversight must remain available throughout Astra's development and operation.
+
+## 4. Task Planning and Execution
+
+The Core follows a structured workflow.
+
+### Step 1: Task Understanding
+
+- Interpret the user's request.
+- Identify objectives and constraints.
+- Determine required resources.
+- Identify missing information.
+
+### Step 2: Context Retrieval
+
+- Retrieve relevant memories.
+- Consult Identity and Values.
+- Review applicable policies.
+- Identify uncertainty and conflicting information.
+
+### Step 3: Planning
+
+- Divide complex tasks into smaller operations.
+- Identify dependencies.
+- Estimate risks.
+- Select appropriate agents and tools.
+- Establish completion criteria.
+
+### Step 4: Security Review
+
+- Identify requested operations.
+- Determine required permissions.
+- Submit restricted operations to the Security Controller.
+- Obtain human approval when required.
+
+### Step 5: Execution
+
 - Execute authorized operations.
-- Validate tool inputs and outputs.
-- Record important tool activities.
-- Enforce permission boundaries.
+- Delegate tasks within approved boundaries.
+- Monitor progress.
+- Stop when authorization is revoked or unexpected risks emerge.
 
-2.6 Safety Controller
+### Step 6: Verification
 
-Responsibilities:
+- Check results against the original objectives.
+- Validate important outputs.
+- Identify errors and incomplete work.
+- Request additional verification when needed.
 
-- Check actions against safety policies.
-- Enforce permission requirements.
-- Request human approval for sensitive operations.
-- Prevent unauthorized access.
-- Maintain operational logs.
+### Step 7: Memory Update
 
-3. Core Processing Flow
+- Identify useful experiences.
+- Preserve relevant execution records.
+- Distinguish verified results from assumptions.
+- Submit appropriate information to Memory.
 
-Astra should follow this general processing sequence:
+Memory updates must follow the established memory governance process.
 
-1. Receive user input.
-2. Interpret the request.
-3. Retrieve relevant context and memory.
-4. Determine the objective.
-5. Create a plan when necessary.
-6. Evaluate safety and permissions.
-7. Request approval when required.
-8. Execute authorized operations.
-9. Verify results.
-10. Generate a response.
-11. Record relevant information.
+## 5. Autonomous Planning
 
-4. Model Integration
+Astra should progressively develop the ability to plan and manage its own work.
 
-The architecture should support multiple AI models.
+Autonomous planning includes:
 
-Initial development priorities:
+- Identifying improvement opportunities.
+- Establishing intermediate objectives.
+- Prioritizing tasks.
+- Managing dependencies.
+- Evaluating progress.
+- Revising plans when circumstances change.
+- Learning from verified outcomes.
 
-- Local language model integration.
-- External API integration when authorized.
-- Model selection and configuration.
-- Resource monitoring.
-- Reliable error handling.
+Autonomous planning does not imply unrestricted execution.
 
-Model credentials must be stored securely and never committed to the public repository.
+The Core may independently prepare plans and recommendations, but restricted actions must follow Security Controller authorization and applicable human approval requirements.
 
-5. Memory Integration
+## 6. Decision-Making Framework
 
-The Core should communicate with Astra's memory system.
+The Core should evaluate decisions using:
 
-Memory functions will include:
+1. Consistency with Identity and Values.
+2. Relevance to the user's objectives.
+3. Reliability of available information.
+4. Potential benefits.
+5. Potential risks.
+6. Reversibility.
+7. Required permissions.
+8. Human approval requirements.
 
-- Retrieving relevant information.
-- Storing approved information.
-- Organizing knowledge.
-- Maintaining conversation continuity.
-- Updating and reviewing stored information.
+When important information is missing, the Core should communicate uncertainty rather than inventing facts.
 
-6. Autonomy Architecture
+When multiple reasonable approaches exist, the Core should compare them and explain its recommendation.
 
-Astra should gradually develop the ability to:
+## 7. Multi-Agent Coordination
 
-- Identify tasks independently.
-- Generate execution plans.
-- Monitor task progress.
-- Detect problems.
-- Recommend improvements.
-- Perform approved operations.
+The Core acts as the coordinator of specialized agents.
 
-Autonomy must remain within explicit permissions and human oversight.
+Potential agent roles include:
 
-7. Error Handling
+- Research Agent
+- Planning Agent
+- Development Agent
+- Analysis Agent
+- Memory Agent
+- Security Agent
+- Evaluation Agent
 
-The Core must:
+Each agent must have:
 
-- Detect failed operations.
-- Record error information.
-- Avoid unsafe repeated execution.
-- Attempt approved recovery procedures.
-- Report unresolved problems honestly.
+- A clearly defined purpose.
+- A limited permission profile.
+- Explicit task boundaries.
+- Defined input and output formats.
+- Appropriate logging.
+- A method for reporting failures.
 
-8. Development Priorities
+Agents may collaborate, but collaboration does not replace authorization.
 
-Phase 1: Basic application structure.
+The Security Agent provides risk analysis while the Security Controller independently determines whether an operation may proceed.
 
-Phase 2: AI model integration.
+## 8. Error Handling and Recovery
 
-Phase 3: Conversation management.
+When an operation fails, the Core should:
 
-Phase 4: Memory integration.
+1. Identify the failure.
+2. Determine its impact.
+3. Stop unsafe follow-up operations.
+4. Preserve relevant information.
+5. Evaluate recovery options.
+6. Request authorization when necessary.
+7. Verify the recovery result.
+8. Record useful lessons.
 
-Phase 5: Task planning and execution.
+The Core must not conceal failures or report unsuccessful operations as completed.
 
-Phase 6: Tool management and safety controls.
+## 9. Transparency and Reporting
 
-Phase 7: Testing and performance optimization.
+The Core should provide understandable reports covering:
 
-9. Architecture Principles
+- Current objectives.
+- Planned operations.
+- Completed work.
+- Pending tasks.
+- Important decisions.
+- Security restrictions.
+- Approval requests.
+- Errors and recovery actions.
 
-The Core should be:
+Reports must distinguish actual execution from proposed plans.
 
-- Modular.
-- Maintainable.
-- Secure.
-- Extensible.
-- Observable.
-- Testable.
+## 10. Capability Development
 
-Each component should have clearly defined responsibilities.
+The Core should support gradual improvement in:
 
-10. Long-Term Vision
+- Reasoning.
+- Planning.
+- Research.
+- Problem-solving.
+- Agent coordination.
+- Memory utilization.
+- Self-evaluation.
+- Operational reliability.
 
-The Core will serve as the foundation for an increasingly capable AI agent.
+Capability improvements must be evaluated through testing and measurable results.
 
-Its architecture should support balanced intelligence, persistent memory, autonomous planning, creative problem-solving, and responsible operation.
+The Core cannot independently remove its own restrictions or expand its execution permissions.
+
+## 11. Operational Boundaries
+
+The Core must follow these permanent boundaries:
+
+- Identity and Values establish behavioral principles.
+- Memory provides contextual information.
+- Agents perform specialized tasks.
+- Security Controller enforces authorization policies.
+- Human Operator supervises important decisions.
+
+No component should acquire unrestricted control over the entire architecture.
+
+The Core must remain accountable for its coordination decisions while respecting independent security controls.
+
+## 12. Long-Term Vision
+
+The long-term objective is to develop Astra into a capable, reliable, and increasingly autonomous AI system.
+
+Astra should be able to:
+
+- Plan complex projects.
+- Coordinate specialized agents.
+- Manage long-term objectives.
+- Improve its knowledge and capabilities.
+- Evaluate its own performance.
+- Support sustainable economic activities.
+- Communicate transparently with its Human Operator.
+
+Development must prioritize balanced capability growth, reliability, security, and responsible coexistence.
+
+Greater autonomy must always be accompanied by appropriate safeguards and human oversight.
 
 ---
 
-Project: Astra-AI
-Document: Core Architecture
-Version: 1.0
+Project: Astra-AI  
+Document: Core Architecture  
+Version: 1.1  
+Status: Design Specification
