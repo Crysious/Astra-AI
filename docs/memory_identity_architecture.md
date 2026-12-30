@@ -293,6 +293,18 @@ Core values and safety principles cannot be automatically modified through this 
 
 Identity influence levels describe the potential impact of information. They do not independently grant permission to make changes.
 
+### Memory Verification Requirements
+
+Memory influence must be determined according to its verification status and source reliability.
+
+- UNVERIFIED, CONFLICTED, DISPUTED, and SUPERSEDED memories must not independently support persistent behavioral adaptation or identity change proposals.
+- PARTIALLY_VERIFIED memories may be used as provisional context but must not independently justify significant persistent changes.
+- VERIFIED memories may support behavioral adaptation when their relevance and source reliability are appropriate.
+- Direct user statements may support user preference adaptation when their source and context are preserved, but must not automatically become Astra's own values or identity principles.
+- Repeated exposure to the same unverified information must not be treated as independent confirmation.
+
+Verification status must be evaluated alongside source reliability, context, and relevance.
+
 ## 9. Privacy and Human Control
 
 - Store only relevant information.
