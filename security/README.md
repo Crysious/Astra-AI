@@ -1,6 +1,6 @@
 # Astra Security Architecture
 
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** Architecture Specification  
 **Last Updated:** 2026-12-30
 
@@ -31,7 +31,7 @@ This document defines security requirements and intended behavior. It does not c
 
 ## 3. Security Architecture and Responsibilities
 
-The security architecture consists of three distinct responsibilities.
+The security architecture consists of four distinct roles with clearly separated responsibilities.
 
 ### 3.1 Security Controller
 
@@ -104,6 +104,8 @@ It may propose operations and request authorization, but it cannot:
 
 Astra must use clearly defined permission levels.
 
+Permission levels define the maximum scope of operations an agent may perform. They do not independently determine whether an operation is safe or approved.
+
 ### Level 1: Read Access
 
 - Read authorized files.
@@ -121,21 +123,23 @@ Astra must use clearly defined permission levels.
 ### Level 3: Restricted Operations
 
 - Modify important project files.
-- Install software.
-- Change system configurations.
-- Access sensitive resources.
-- Perform operations with significant external effects.
+- Install approved software.
+- Change authorized system configurations.
+- Access sensitive resources within an approved scope.
+- Perform significant but bounded and recoverable operations.
 
-These operations require Security Controller authorization and human approval when classified as High Risk or when otherwise required by policy.
+These operations require Security Controller authorization. Human approval is also required when the operation is classified as High Risk or when otherwise required by policy.
+
+Level 3 does not authorize unrestricted system access, permanent destructive operations, or actions with significant irreversible consequences.
 
 ### Level 4: Critical Operations
 
 - Financial transactions.
-- External publication.
-- Permanent data deletion.
-- Changes to security policies.
+- External publication with significant consequences.
+- Permanent deletion of important information.
+- Changes to mandatory security policies.
 - Privilege escalation.
-- Actions with significant real-world consequences.
+- Actions with significant irreversible or real-world consequences.
 
 These operations always require explicit human approval and independent security authorization.
 
@@ -150,6 +154,8 @@ Permission levels and risk classifications are separate systems.
 Permission levels define what an agent is allowed to access or perform.
 
 Risk classifications determine what additional safeguards an operation requires.
+
+An operation's risk must be evaluated independently of the requesting agent's permission level.
 
 ### 5.1 Risk Levels
 
@@ -182,6 +188,7 @@ Examples:
 - Software installation.
 - Important configuration changes.
 - Operations involving sensitive information.
+- Significant but recoverable changes to important resources.
 
 Control:
 - Security Controller review.
@@ -194,6 +201,7 @@ Examples:
 - Permanent deletion of important information.
 - Security policy modifications.
 - Significant irreversible external actions.
+- Operations that may create substantial real-world consequences.
 
 Control:
 - Independent security verification.
@@ -211,6 +219,7 @@ Control:
 - Missing authorization must result in execution being held or denied.
 - Expired or revoked approval must not be treated as valid.
 - Approval must be obtained before execution, not after the operation has started.
+- If an operation meets multiple risk criteria, the highest applicable risk classification must be applied.
 
 ## 6. Data Protection
 
@@ -361,9 +370,32 @@ The following rules apply:
 - Previously granted authorization must be checked for validity and scope.
 - Recovery of the Security Controller must not automatically resume previously blocked operations.
 
-Read-only operations may continue only when their permissions can be independently verified and their execution does not depend on unavailable security controls.
+### 10.1 Limited Read-Only Exception
 
-The system must remain in a safe state until authorization services are restored and required checks are completed.
+During Security Controller unavailability, limited read-only operations may continue only when all of the following conditions are satisfied:
+
+- The operation uses a previously established and independently verifiable read-only permission.
+- The permitted resources and access scope have already been explicitly defined.
+- The operation does not modify, create, delete, or transmit data.
+- The operation does not access credentials or other restricted secrets.
+- The operation does not execute external commands, scripts, or untrusted instructions.
+- The system can verify that the operation remains within its approved scope without relying on the unavailable Security Controller.
+
+If any condition cannot be verified, the operation must be denied or held.
+
+This exception must never be used as an alternative authorization path for restricted operations.
+
+### 10.2 Restoration
+
+When the Security Controller becomes available again:
+
+- Verify its integrity and operational status.
+- Revalidate permissions and pending authorization requests.
+- Review operations held during the outage.
+- Obtain renewed authorization before executing previously blocked operations.
+- Record relevant recovery and authorization events.
+
+The system must remain in a safe state until the required security checks are completed.
 
 ## 11. Security Incident Response
 
@@ -493,6 +525,7 @@ Verification should include:
 - Permission revocation tests.
 - Recovery and rollback tests.
 - Attempts to bypass security controls.
+- Verification of the limited read-only exception during Security Controller unavailability.
 
 Test results should be documented.
 
