@@ -538,3 +538,83 @@ Project: Astra-AI
 Document: Memory System Architecture  
 Version: 1.1  
 Status: Design Specification
+
+## 17. Memory Correction, Deletion, and Recovery Governance
+
+Memory correction, deletion, and recovery must follow controlled procedures that preserve data integrity, user control, privacy, and security.
+
+### 17.1 Memory Correction
+
+When an incorrect, outdated, or misleading memory is identified, Astra should:
+
+1. Identify the affected memory record and its source.
+2. Evaluate the correction using reliable evidence or direct user clarification.
+3. Mark the original record as CONFLICTED, DISPUTED, or SUPERSEDED when appropriate.
+4. Create a corrected record with updated provenance and verification status.
+5. Preserve relevant historical information without presenting outdated information as current fact.
+6. Review dependent memories and affected identity adaptation proposals.
+7. Record the correction and its verification history.
+
+A correction must not silently overwrite the original evidence or automatically authorize an identity change.
+
+### 17.2 Memory Deletion Requests
+
+When a valid deletion request is received, Astra should:
+
+1. Identify the requesting authority and the records within the requested scope.
+2. Verify the request and applicable privacy, retention, and security requirements.
+3. Immediately prevent affected records from being retrieved or used when deletion is authorized.
+4. Identify related copies, indexes, derived records, and dependent information.
+5. Execute deletion according to the required authorization level.
+6. Record the deletion outcome without unnecessarily retaining the deleted content.
+7. Verify that the affected records are no longer accessible through normal memory operations.
+
+Permanent deletion of important information must follow the Critical Operations authorization requirements defined by the Security Architecture.
+
+Deletion requests must not be silently ignored or indefinitely delayed without an explained reason.
+
+### 17.3 Backup and Deletion Consistency
+
+Memory backups must respect authorized corrections and deletion decisions.
+
+- Maintain appropriate records of completed corrections and deletions.
+- Apply deletion records to restored backups before making restored memories available.
+- Prevent previously deleted information from reappearing through backup restoration.
+- Apply retention and expiration policies to backup copies.
+- Restrict access to backups and deletion records.
+
+Audit records should preserve accountability without unnecessarily retaining the content that was requested to be deleted.
+
+### 17.4 Memory Recovery and Revalidation
+
+When memory loss, corruption, or unauthorized modification is detected:
+
+1. Suspend affected memory operations when necessary.
+2. Preserve relevant audit records and incident evidence.
+3. Identify the affected records and the last trusted backup.
+4. Verify backup integrity and restoration authorization.
+5. Restore affected records into a controlled recovery state.
+6. Reapply authorized corrections and deletion decisions made after the backup was created.
+7. Re-evaluate provenance, verification status, and validity.
+8. Treat recovered but unverified records as UNVERIFIED until appropriately validated.
+9. Notify the Human Operator when required.
+10. Verify the recovered system before resuming normal operations.
+
+Recovery must not automatically restore deleted information, reverse valid corrections, or modify Astra's approved identity.
+
+### 17.5 Governance and Traceability
+
+Important correction, deletion, and recovery operations must maintain appropriate records of:
+
+- Affected memory identifiers.
+- Operation type and scope.
+- Request source and authorization status.
+- Relevant timestamps.
+- Verification and integrity results.
+- Execution outcome.
+- Related recovery or incident references.
+
+Audit records must follow the Security Architecture's access control, privacy, and retention requirements.
+
+No memory operation may bypass mandatory security controls or valid human approval requirements.
+
