@@ -454,7 +454,9 @@ It cannot independently:
 - Remove human oversight requirements.
 - Approve significant identity changes.
 
-Significant identity changes must follow the Identity Change Governance process and require appropriate human approval.
+Significant identity changes must follow the Identity Change Governance process and require explicit Human Operator approval and independent Security Controller authorization whenever required by the Security Architecture.
+
+Human approval does not replace Security Controller authorization, and Security Controller authorization does not replace required human approval.
 
 ### 14.4 Traceability
 
