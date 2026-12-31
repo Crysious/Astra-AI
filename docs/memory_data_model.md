@@ -223,6 +223,66 @@ Relevance represents its usefulness for a particular task or context.
 
 Neither value independently establishes factual certainty.
 
+### 6.6 Validity and Verification Independence
+
+Validity status and verification status represent two independent dimensions of a memory record.
+
+**Validity status** determines whether a memory is eligible for use according to its lifecycle, expiration, and governance conditions.
+
+**Verification status** represents the available evidence, reliability assessment, and unresolved uncertainty associated with the memory.
+
+The two dimensions must not be treated as interchangeable.
+
+Examples:
+
+- ACTIVE + VERIFIED: Eligible for ordinary retrieval, subject to access permissions and expiration.
+- ACTIVE + CONFLICTED: Retained but excluded from ordinary factual reuse and identity adaptation.
+- ACTIVE + DISPUTED: Retained for review but not treated as established fact.
+- EXPIRED + VERIFIED: Previously verified information that is no longer eligible for ordinary retrieval.
+- ACTIVE + SUPERSEDED: A record that has been replaced and must not be treated as the current authoritative version.
+
+A verification status change must not automatically change validity status.
+
+A validity status change must not automatically establish or invalidate factual verification.
+
+### 6.7 Validity Lifecycle Rules
+
+The following lifecycle rules apply:
+
+- ACTIVE → ARCHIVED: Allowed through an authorized archival operation.
+- ACTIVE → EXPIRED: Applied when the expiration boundary is reached.
+- EXPIRED → ACTIVE: Allowed only after authorized revalidation.
+- ARCHIVED → ACTIVE: Allowed only through an authorized restoration operation.
+- Any non-DELETED validity state → DELETED: Allowed only through the approved deletion procedure.
+- PENDING_REVIEW → ACTIVE: Allowed after the required review is completed and the applicable authorization is obtained.
+- PENDING_REVIEW → ARCHIVED or DELETED: Allowed only through the corresponding authorized governance procedure.
+
+DELETED must be treated as a terminal state for ordinary application operations.
+
+Deleted memory content must not be restored through normal memory recovery or backup restoration.
+
+Verification status transitions must be handled separately according to Section 15.
+
+Every authorized lifecycle transition must produce an audit event containing the reason, actor, authorization reference, timestamp, and outcome.
+
+### 6.8 Expiration Policy
+
+All expiration comparisons must use UTC.
+
+A memory is expired when:
+
+`expires_at <= current_utc_time`
+
+This rule must be applied during retrieval, regardless of whether a background maintenance process has updated the stored validity status.
+
+An expired memory must not be returned through ordinary retrieval.
+
+A maintenance operation may update its stored validity status to EXPIRED and record the corresponding event.
+
+Expiration does not constitute deletion.
+
+Reactivation requires an authorized revalidation operation. The operation must evaluate information freshness, source provenance, and the expiration reason before returning the memory to ACTIVE.
+
 ## 7. Source Provenance Model
 
 The memory_sources table should preserve information about the origin of each memory.
@@ -322,6 +382,33 @@ Ordinary agents must not modify or delete protected audit records.
 Audit records must be protected by appropriate filesystem permissions and access controls.
 
 An audit table alone does not provide tamper-proof logging. Stronger integrity protection may be introduced as the security architecture develops.
+
+### 9.1 Status Change Audit Requirements
+
+Status change events must explicitly identify the status dimension being modified.
+
+The event record should distinguish:
+
+- Previous validity status.
+- New validity status.
+- Previous verification status.
+- New verification status.
+
+A status change must never be recorded without identifying which status dimension was affected.
+
+The audit record should also include:
+
+- Actor identity.
+- Authorization reference.
+- Event timestamp in UTC.
+- Reason for the transition.
+- Operation outcome.
+
+When both status dimensions change in one authorized operation, both changes must be explicitly recorded.
+
+Status changes and their corresponding audit events must be committed within the same database transaction.
+
+If the operation fails, the transaction must be rolled back.
 
 ## 10. Memory Review Queue
 
@@ -629,6 +716,45 @@ Such information must be explicitly labeled.
 
 Memory retrieval must not silently convert assumptions into facts.
 
+### 13.1 Default Retrieval Eligibility
+
+Ordinary single-record retrieval and ordinary list retrieval must apply the same eligibility rules.
+
+A memory is eligible for ordinary retrieval only when:
+
+1. Its validity status is ACTIVE.
+2. Its expiration timestamp is absent or later than the current UTC time.
+3. The requesting agent has the required access permissions.
+4. Its verification status does not prohibit the intended use.
+
+The following records must be excluded from ordinary retrieval:
+
+- ARCHIVED
+- EXPIRED
+- PENDING_REVIEW
+- DELETED
+- SUPERSEDED verification records
+
+Records with CONFLICTED or DISPUTED verification status must not be treated as established facts or independently used for identity adaptation.
+
+They may be returned through an appropriate review or uncertainty-analysis operation, with their verification status clearly identified.
+
+Authorized historical retrieval may expose ARCHIVED or EXPIRED records for review purposes.
+
+Historical retrieval must not expose deleted memory content.
+
+A memory identifier alone must never grant access to a record.
+
+All retrieval operations must enforce the applicable access permissions.
+
+### 13.2 Deleted Memory Retrieval Restrictions
+
+DELETED memory content must not be returned through ordinary retrieval, historical retrieval, or identity integration.
+
+Deletion audit records may retain only the minimum information necessary for accountability and backup consistency.
+
+The deletion process must ensure that deleted personal information is not reintroduced through backup restoration.
+
 ## 14. Memory Search Strategy
 
 The initial search implementation should use SQLite queries and indexes.
@@ -680,6 +806,22 @@ Important status changes may require independent review or Human Operator approv
 
 Repeated exposure to the same source must not be treated as independent corroboration.
 
+### 15.1 Verification and Conflict Handling
+
+Verification status must remain independent of validity status.
+
+CONFLICTED and DISPUTED records must be retained for controlled review, but must not be treated as established facts for ordinary factual reuse or identity adaptation.
+
+SUPERSEDED records must be linked to their valid replacement records whenever applicable.
+
+A SUPERSEDED verification status indicates that a record has been replaced. It does not independently authorize deletion of the original record.
+
+Revalidation of an EXPIRED memory must evaluate the current reliability of its sources and the continued validity of its content.
+
+A previously VERIFIED record must not automatically return to VERIFIED status solely because it was verified before expiration.
+
+All verification transitions must preserve supporting evidence, reasons, and appropriate audit history.
+
 ## 16. Memory Correction
 
 When an incorrect memory is identified:
@@ -702,6 +844,8 @@ A corrected memory must not automatically become VERIFIED without appropriate su
 
 Deletion must follow the Memory System Architecture and Security Architecture.
 
+Deletion is a governed operation, not an ordinary validity-status update. A DELETED status must not be used as a substitute for completing the approved deletion procedure.
+
 The initial deletion workflow should:
 
 1. Receive a deletion request.
@@ -718,6 +862,20 @@ The initial deletion workflow should:
 Deletion records should contain only the minimum information required for accountability and backup consistency.
 
 They must not become an alternative storage location for deleted personal information.
+
+After an authorized deletion is completed:
+
+- Remove the deleted memory content and applicable personal information from the active database.
+- Remove associated source-link records and applicable source material when they are within the approved deletion scope.
+- Remove affected search-index entries and other derived copies.
+- Do not retain the deleted content in audit metadata, deletion records, ordinary logs, or recovery manifests.
+- Retain only the minimum deletion-processing information necessary for accountability and backup consistency, such as a non-content operation reference, request and completion timestamps, authorization reference where necessary, processing outcome, and backup-cleanup status.
+- Restrict access to deletion records and define their retention period separately.
+- Ensure that backup restoration reapplies authorized deletion decisions made after the backup was created.
+
+A DELETED memory record must not be reactivated or restored through ordinary application workflows. Any legally or operationally required retention exception must be separately authorized, narrowly scoped, documented, and must not make deleted content available to ordinary retrieval.
+
+The system must define and test the deletion scope for source records shared by multiple memories before removing shared provenance data.
 
 ## 18. Backup and Recovery
 
@@ -882,6 +1040,21 @@ The initial implementation must include automated tests for the following areas.
 - Test permission boundaries.
 - Test restricted audit access.
 - Test failure when authorization services are unavailable.
+
+### 22.8 Lifecycle, Expiration, and Deletion Policy Tests
+
+- Verify that ordinary single-record and list retrieval apply identical validity and expiration rules.
+- Verify that ARCHIVED, EXPIRED, PENDING_REVIEW, and DELETED records are excluded from ordinary retrieval.
+- Verify that expires_at equal to or earlier than the current UTC time excludes a memory immediately.
+- Verify consistent UTC timestamp parsing and comparison.
+- Verify that EXPIRED memories require authorized revalidation before returning to ACTIVE.
+- Verify that ARCHIVED memories require authorized restoration before returning to ACTIVE.
+- Verify that CONFLICTED, DISPUTED, and SUPERSEDED records are not treated as established facts in ordinary retrieval or identity adaptation.
+- Verify that status audit events identify the affected status dimension and preserve actor, authorization reference, reason, timestamp, and outcome.
+- Verify that status changes and audit events succeed or fail within one transaction.
+- Verify that deleted memory content is not exposed through ordinary or historical retrieval.
+- Verify that deletion records retain only the minimum permitted accountability information.
+- Verify that backup restoration reapplies authorized deletion decisions and does not restore deleted memory content.
 
 ## 23. Development Phases
 
