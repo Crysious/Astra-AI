@@ -1,6 +1,6 @@
 # Authorization Decision Audit and Traceability Specification
 
-Version: 1.0  
+Version: 1.1  
 Status: Proposed — Approval Required
 
 ## 1. Purpose
@@ -118,7 +118,9 @@ The following conditions must be recorded as security events where recording rem
 - Unauthorized access attempt.
 - Audit-data recovery failure.
 
-If a required audit record cannot be durably recorded, high-risk operations must be blocked unless an explicitly approved and auditable emergency policy defines a safe alternative. No emergency alternative may silently bypass Security Controller authorization.
+If a required audit record cannot be durably recorded, the associated high-risk operation must be blocked. No emergency policy, alternate workflow, or operational exception may authorize that high-risk operation to proceed without the mandatory audit record and valid Security Controller authorization.
+
+A separately authorized emergency protective procedure may still perform narrowly scoped protective actions, such as pausing suspicious activity, temporarily blocking risky session permissions, suspending external sharing, freezing memory changes, or notifying the human OWNER. Such protective actions do not authorize deletion, restoration, privilege expansion, security-policy changes, or continuation of the blocked high-risk operation. Emergency actions must themselves be recorded when possible and reviewed afterward.
 
 Recovery procedures must preserve existing records and verify integrity before restored audit data is trusted.
 
