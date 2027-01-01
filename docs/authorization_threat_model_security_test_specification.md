@@ -1,6 +1,6 @@
 # ASTRA — Authorization Threat Model and Security Test Specification
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Review Draft  
 **Scope:** Memory System and Security Controller  
 **Date:** 2027-01-01
@@ -28,6 +28,9 @@ The following principles are mandatory:
 7. Security failures must not result in unauthorized access.
 8. Security-relevant decisions and execution outcomes must be auditable.
 9. Existing deletion and recovery protections must not be bypassed.
+10. High-risk requester and executor responsibilities must be distinct.
+11. Current role, permission, session, and authorization validity must be revalidated immediately before execution.
+12. Mandatory audit persistence failure must block the associated high-risk operation.
 
 ## 3. Threat Actors and Trust Boundaries
 
@@ -118,7 +121,27 @@ No component may assume that another component's request is automatically trustw
 - Time comparisons must use trusted UTC timestamps.
 - Untrustworthy time conditions must fail safely.
 
-### 4.8 Audit Tampering or Loss
+### 4.8 Requester/Executor Responsibility Bypass
+
+**Threat:** The actor who requested a high-risk operation directly executes that same operation under the same authorization, or the system cannot establish that the executor is independent.
+
+**Required protection:**
+- Requester and executor responsibilities must be distinct for high-risk operations.
+- The requester must not directly execute the same operation under the same authorization.
+- The separation mechanism must be verifiable and auditable.
+- If separation cannot be established, execution must be denied or fail indeterminately.
+- The implementation may use two different human actors or an independently controlled technical executor, subject to separate technical approval.
+
+### 4.9 OWNER Limited-Session Escalation
+
+**Threat:** An OWNER uses a limited low-risk session to attempt a high-risk operation or relies on a session after its role or permission has been invalidated.
+
+**Required protection:**
+- OWNER limited sessions must exclude DELETE_REQUEST, DELETE_EXECUTE, RESTORE, SHARE, VERIFY, and other designated high-risk operations.
+- The current role, permission, session, and authorization status must be revalidated immediately before execution.
+- A revoked role, withdrawn permission, expired session, or otherwise invalidated authorization must block execution even if an earlier approval exists.
+
+### 4.10 Audit Tampering or Loss
 
 **Threat:** An attacker modifies, deletes, or prevents the recording of security audit events.
 
@@ -127,7 +150,7 @@ No component may assume that another component's request is automatically trustw
 - Audit failures must be detectable.
 - Security-critical operations must not silently continue when mandatory audit recording fails.
 
-### 4.9 Fail-Open Behavior
+### 4.11 Fail-Open Behavior
 
 **Threat:** A system error, timeout, missing response, or communication failure is interpreted as authorization.
 
@@ -136,7 +159,7 @@ No component may assume that another component's request is automatically trustw
 - Missing responses must result in denial.
 - No fallback mechanism may bypass the Security Controller.
 
-### 4.10 Restore and Deletion Reconciliation Bypass
+### 4.12 Restore and Deletion Reconciliation Bypass
 
 **Threat:** A deleted memory is restored from backup without completing the required deletion reconciliation.
 
@@ -158,7 +181,9 @@ Future implementation must include tests covering the following categories.
 | Deletion controls | Unauthorized deletion is prevented |
 | Review restrictions | PENDING_REVIEW is excluded from ordinary retrieval |
 | Expiration | Expired authorization is rejected |
-| Revocation | Revoked authorization is rejected |
+| Revocation | Revoked role, withdrawn permission, revoked authorization, or expired session is rejected at execution time |
+| Requester/executor separation | Same requester cannot execute the same high-risk operation; unverifiable separation is rejected |
+| Limited-session enforcement | OWNER limited sessions cannot perform designated high-risk operations |
 | Audit integrity | Unauthorized audit modification is detected |
 | Fail-closed behavior | Errors and missing responses cannot grant access |
 | Recovery security | Restore cannot bypass deletion reconciliation |
@@ -180,6 +205,7 @@ The following conditions must always result in denial or safe failure:
 - Target mismatch.
 - Unauthorized operation type.
 - Missing mandatory audit capability.
+- Mandatory audit record cannot be durably persisted for a high-risk operation.
 - Untrusted system time.
 - Failed deletion reconciliation.
 
@@ -191,12 +217,13 @@ Before implementation is considered ready:
 
 1. Each threat scenario must have at least one corresponding test.
 2. Positive and negative authorization paths must be tested.
-3. Execution-time authorization must be tested independently from initial approval.
-4. Repository-level bypass attempts must be tested.
-5. Audit failure behavior must be tested.
-6. Backup and recovery security must be tested.
-7. Existing functionality must be checked for regressions.
-8. Test results must be recorded and reviewable.
+3. Execution-time authorization must be tested independently from initial approval, including role, permission, session, and authorization invalidation.
+4. High-risk requester/executor responsibility separation and OWNER limited-session restrictions must be tested independently.
+5. Repository-level bypass attempts must be tested.
+6. Audit failure behavior must be tested, including mandatory audit persistence failure for high-risk operations.
+7. Backup and recovery security must be tested.
+8. Existing functionality must be checked for regressions.
+9. Test results must be recorded and reviewable.
 
 Passing these tests does not automatically authorize deployment or destructive database operations.
 
@@ -207,6 +234,7 @@ Security failures must be handled according to these rules:
 - Deny unauthorized operations.
 - Preserve existing protected data.
 - Record security failures when the audit system is available.
+- Block the associated high-risk operation when mandatory audit persistence fails; emergency protective actions must not authorize the blocked operation.
 - Avoid exposing private memory content in error messages.
 - Prevent automatic retries from bypassing authorization.
 - Require explicit review before resuming interrupted high-risk operations.
