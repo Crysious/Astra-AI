@@ -1,6 +1,6 @@
 # Authorization Policy Evaluation Specification
 
-Version: 1.0  
+Version: 1.1  
 Status: Proposed — Approval Required
 
 ## 1. Purpose
@@ -47,7 +47,8 @@ The logical evaluation sequence is:
 7. Evaluate memory validity and verification states, including expiration.
 8. Evaluate conflicts and applicable restrictions.
 9. Produce the final authorization decision.
-10. Record the decision in the audit system.
+10. For high-risk operations, verify that requester and executor responsibilities are distinct and that the proposed execution mechanism satisfies the approved separation controls.
+11. Record the decision in the audit system.
 
 The Security Controller remains responsible for the final decision. This sequence does not delegate final authorization to the requesting component or Memory Governance Controller.
 
@@ -87,6 +88,8 @@ The following operations require enhanced validation under applicable policy:
 
 Deletion request and deletion execution must be authorized separately. A request approval must not be treated as execution approval.
 
+For every high-risk operation, requesting and executing responsibilities must be distinct. The requester must not directly execute the same operation under the same authorization. The technical mechanism may use two different human actors or an independently controlled technical executor; its independence must be verifiable and auditable. If separation cannot be established, the request must be denied or treated as indeterminate, and execution is prohibited.
+
 ## 8. Authorization Enforcement
 
 An authorization decision must be bound to the approved constraints, including:
@@ -97,10 +100,14 @@ An authorization decision must be bound to the approved constraints, including:
 - Access Scope
 - Purpose
 - Authorization validity period
+- Current role assignment and permission status
+- Current session validity, where applicable
+- Any applicable revocation or authorization invalidation
+- Verified requester/executor separation for high-risk operations
 
-If any required constraint differs between the approved request and the execution request, execution must be blocked and a new authorization decision obtained.
+Immediately before execution, the system must revalidate the actor's current role, required permission, session validity, and authorization status. If a role is revoked, a permission is withdrawn, a session expires, or authorization is otherwise invalidated after approval, the pending operation must not proceed. If any required constraint differs between the approved request and the execution request, execution must be blocked and a new authorization decision obtained.
 
-Expired or revoked authorization must not be used.
+Expired, revoked, or otherwise invalidated authorization must not be used. Unavailable, incomplete, or uncertain validation must fail closed.
 
 ## 9. Failure Handling
 
@@ -112,8 +119,9 @@ The system must fail closed when authorization cannot be reliably established. E
 - Time validation failure.
 - Authorization data mismatch.
 - Failure of an audit function required by the applicable policy.
+- Failure to durably persist a mandatory audit record for a high-risk operation.
 
-A failure must never cause automatic permission expansion, implicit approval, or a fallback that bypasses the Security Controller.
+A failure must never cause automatic permission expansion, implicit approval, or a fallback that bypasses the Security Controller. If mandatory audit persistence fails, the associated high-risk operation must be blocked; an emergency protective procedure may perform only its separately authorized protective actions and must not authorize the blocked operation.
 
 The distinction between DENIED and INDETERMINATE should be retained in the decision record where it can be determined safely.
 
@@ -142,8 +150,8 @@ The following decisions require separate approval before implementation:
 3. Authorization validity duration and expiration handling.
 4. Revocation handling and interruption of in-progress operations.
 5. Replay and duplicate-request prevention.
-6. Handling of required audit-recording failures.
-7. Whether multi-approver controls are required for selected operations.
+6. Technical handling and recovery of required audit-recording failures, without weakening the mandatory block on high-risk operations.
+7. Whether additional approval controls are required for selected operations, distinct from the mandatory requester/executor responsibility separation.
 8. Governance and independent controls for Security Controller policy changes.
 
 ## 12. Implementation Gate
