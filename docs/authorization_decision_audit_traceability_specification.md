@@ -154,3 +154,10 @@ This document defines logical audit and traceability requirements.
 It does not authorize creation of an audit database, cryptographic implementation, changes to existing event tables, or automated deletion of audit records.
 
 All implementation requires separate technical review, compatibility assessment against the approved Memory Data Model, and explicit approval.
+
+
+## Approved Stage 0 Governance Clarifications — 2027-01-01
+
+System timestamps use UTC ISO 8601. When stored in SQLite, timestamps use fixed-format TEXT with exactly six fractional-second digits and a trailing `Z` (for example, `2027-01-01T08:30:15.123456Z`). Timezone-naive values are rejected; explicit-offset values are normalized to UTC. Precision finer than microseconds must not be silently rounded or truncated. Source-origin time is distinct from the time Astra records the event or source. Timestamp ordering alone does not guarantee event order; stable identifiers and explicit ordering information are used where deterministic sequencing is required.
+
+Deletion audit records and HMAC deletion-reconciliation records are logically separate and follow distinct retention purposes. Audit records follow separately approved audit and legal retention periods. HMAC references remain available until all relevant backups and copies are verified as no longer recoverable. Final disposal requires separate authorization, execution, verification, and audit. These clarifications do not decide the physical audit storage architecture, integrity mechanism, exact retention periods, or other open technical decisions in this specification.
