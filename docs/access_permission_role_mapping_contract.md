@@ -1,6 +1,6 @@
 # Access Permission and Role Mapping Contract
 
-Version: 1.1  
+Version: 1.2  
 Status: Proposed — Approval Required  
 Document Type: Authorization Architecture Contract
 
@@ -142,7 +142,7 @@ The authorization model uses the following twelve canonical permission categorie
 | SHARE | Set or change sharing scope |
 | DELETE_REQUEST | Request deletion |
 | DELETE_EXECUTE | Execute an approved deletion |
-| BACKUP | Create or perform an authorized backup operation |
+| BACKUP | Perform only explicitly authorized backup operations |
 | RESTORE | Restore from backup |
 | AUDIT_READ | Read authorized audit records |
 
@@ -218,6 +218,7 @@ This authorization must satisfy all of the following requirements:
 
 Limited session authorization must not include high-risk operations, including:
 
+- DELETE_REQUEST
 - DELETE_EXECUTE
 - RESTORE
 - SHARE
@@ -250,7 +251,9 @@ Examples include:
 
 The requester and executor responsibilities must be distinct for these operations.
 
-The requester must not independently authorize and execute a high-risk operation without the required independent controls.
+The requester must not directly execute the same high-risk operation under the same authorization.
+
+The requester and executor responsibilities must remain distinct. The technical mechanism used to enforce this separation remains subject to separate implementation approval.
 
 Low-risk operations do not require mandatory requester/executor separation unless the applicable policy specifies otherwise.
 
@@ -334,8 +337,9 @@ Permitted protective actions may include:
 
 Emergency protective authority does not automatically authorize:
 
-- Deletion.
-- Restoration.
+- DELETE_REQUEST.
+- DELETE_EXECUTE.
+- RESTORE.
 - Privilege expansion.
 - Security policy changes.
 - Bypassing mandatory authorization or audit controls.
