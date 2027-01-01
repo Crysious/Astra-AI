@@ -74,13 +74,13 @@ The OWNER may:
 - Request memory sharing.
 - Submit DELETE_REQUEST.
 - Request other operations where explicitly permitted by policy.
-- Use a limited session authorization for eligible low-risk operations when issued by the Security Controller.
+- Use a limited session authorization for eligible low-risk operations when issued by the Security Controller, excluding DELETE_REQUEST, DELETE_EXECUTE, RESTORE, SHARE, VERIFY, and other designated high-risk operations.
 
 The OWNER may not:
 
 - Directly approve their own authorization request.
 - Execute DELETE_EXECUTE solely because they own the memory.
-- Use low-risk session authorization for DELETE, RESTORE, SHARE, VERIFY, or other designated high-risk operations.
+- Use low-risk session authorization for DELETE_REQUEST, DELETE_EXECUTE, RESTORE, SHARE, VERIFY, or other designated high-risk operations.
 - Override Security Controller decisions.
 - Bypass audit or recovery requirements.
 - Expand, transfer, or independently renew session permissions.
@@ -269,7 +269,11 @@ For high-risk operations:
 - Execution-time authorization and role revalidation are mandatory.
 - Mandatory audit persistence failure must prevent execution.
 
-Whether a second independent human or a separately controlled technical component is required for particular high-risk operation classes remains subject to separate implementation review.
+The requirement for distinct requester and executor responsibilities is mandatory.
+
+The technical mechanism used to enforce this separation remains subject to separate implementation review. It may involve two independent human actors or a separately controlled technical execution component, depending on the operation class and approved security design.
+
+No implementation mechanism may eliminate the requirement for distinct requester and executor responsibilities.
 
 No OWNER low-risk session authorization may be used for high-risk operations.
 
@@ -320,7 +324,8 @@ Permitted protective actions may include:
 
 Emergency status must not automatically authorize:
 
-- DELETE or DELETE_EXECUTE.
+- DELETE_REQUEST.
+- DELETE_EXECUTE.
 - RESTORE.
 - Privilege or permission expansion.
 - Security Controller policy changes.
