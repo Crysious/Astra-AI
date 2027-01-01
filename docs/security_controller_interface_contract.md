@@ -1,8 +1,8 @@
 # ASTRA — Security Controller Interface Contract
 
-Version: 1.0  
+Version: 1.1  
 Status: Approved Interface Contract — Technical Details Pending  
-Last Updated: 2026-12-31
+Last Updated: 2027-01-01
 
 ## 1. Purpose and Scope
 
@@ -117,8 +117,12 @@ Before executing a protected operation, the Memory System must verify that:
 4. The actor is the actor covered by the approval.
 5. The operation matches the approved operation.
 6. The target and scope are within the approved scope.
-7. The approval has not expired or been revoked, where revocation is supported.
-8. All applicable Memory System policies and state-transition rules are satisfied.
+7. The authorization remains valid and has not expired, been revoked, or otherwise invalidated.
+8. The actor's current role assignment and required permission remain valid.
+9. The session remains valid, where session-based authorization applies.
+10. All applicable Memory System policies and state-transition rules are satisfied.
+
+These checks must be performed immediately before execution, not merely at initial approval. If a role is revoked, a permission is withdrawn, a session expires, or authorization is otherwise invalidated after approval but before execution, the pending operation must not proceed. If any current-state check is unavailable, incomplete, or uncertain, execution must fail closed.
 
 An authorization decision must not be reused for a different actor, operation, target, purpose, or scope.
 
@@ -140,7 +144,9 @@ In particular:
 - Backup or recovery authorization must not permit disclosure or use beyond its approved purpose.
 - Any operation affecting additional memories or shared data beyond the approved target requires a new authorization decision.
 
-Whether high-risk operations require distinct requesting and approving actors remains an open decision.
+High-risk operations require separation between requesting and executing responsibilities. The requester must not directly execute the same high-risk operation under the same authorization.
+
+This is a mandatory governance requirement, not an open policy decision. The technical mechanism remains open: separation may be enforced through two different human actors or an independently controlled technical executor, provided the independence can be verified and audited. Requester/executor separation does not by itself settle whether a separate approving actor is required.
 
 ## 7. Failure Handling and Default Deny
 
@@ -190,7 +196,9 @@ The implementation must preserve the following requirements:
 - Least privilege.
 - Explicit operation and target scope.
 - Actor and purpose validation.
-- Authorization expiration validation.
+- Authorization expiration and current validity validation.
+- Execution-time revalidation of current role, permission, and session status.
+- Mandatory separation of requester and executor responsibilities for high-risk operations.
 - Protection against forged or altered authorization decisions.
 - Protection against replay or unauthorized reuse.
 - Fail-closed behavior when validation is unavailable.
@@ -212,7 +220,7 @@ The following items remain unresolved and require separate technical review and 
 6. Actor identity establishment and authentication.
 7. Exact permission-to-operation mapping and access-scope enforcement rules.
 8. Security Controller availability, timeout, retry, and recovery behavior.
-9. Whether high-risk operations require separate requesting and approving actors.
+9. The technical mechanism for enforcing high-risk requester/executor responsibility separation, including whether two different human actors or an independently controlled technical executor is appropriate.
 10. Exact request and response serialization and version compatibility.
 
 No implementation may silently assume that an unresolved decision has been approved.
@@ -241,6 +249,6 @@ No Memory System component may independently grant, expand, or bypass a protecte
 
 Project: Astra-AI  
 Document: Security Controller Interface Contract  
-Version: 1.0  
+Version: 1.1  
 Status: Approved Interface Contract — Technical Details Pending  
 Governing Policy: ASTRA — Memory System Stage 0 Policy Contract
