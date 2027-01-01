@@ -1,6 +1,6 @@
 # Role-to-Permission Matrix
 
-Version: 1.1  
+Version: 1.2  
 Status: Proposed — Approval Required  
 Date: 2027-01-01
 
