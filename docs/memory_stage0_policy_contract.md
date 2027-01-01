@@ -1,8 +1,8 @@
 # ASTRA — Memory System Stage 0 Policy Contract
 
-Version: 1.0  
+Version: 1.1  
 Status: Approved Policy Baseline — Pending Document Integration  
-Last Updated: 2026-12-31
+Last Updated: 2027-01-01
 
 ## 1. Purpose and Scope
 
@@ -273,6 +273,8 @@ Deletion must use a two-stage authorization structure.
 
 Deletion request authority does not automatically grant deletion execution authority.
 
+For high-risk operations, requesting and executing responsibilities must be distinct. The requester must not directly execute the same high-risk operation under the same authorization. The technical enforcement mechanism remains open for separate implementation review; it may use two different human actors or an independently controlled technical executor whose independence can be verified and audited.
+
 ### 11.2 Physical Deletion
 
 After approved deletion, the target memory body and associated personal data must be physically removed from the active memory store.
@@ -461,7 +463,7 @@ The following implementation details are not yet finalized.
 3. HMAC algorithm parameters, secret storage, rotation, retirement, and retention period.
 4. Complete verification transition graph, including all permitted transitions out of CONFLICTED and DISPUTED.
 5. Detailed access roles and permitted purposes for PENDING_REVIEW.
-6. Whether deletion requests and execution approvals require separate actors in high-risk cases.
+6. The technical mechanism for enforcing mandatory requester/executor responsibility separation in high-risk operations, including whether two different human actors or an independently controlled technical executor is appropriate.
 7. Exact deletion handling for shared sources, relationships, reviews, and derived copies.
 8. Final SQLite audit event column names and migration strategy for legacy events.
 9. Canonical timestamp parsing, precision, and database representation.
