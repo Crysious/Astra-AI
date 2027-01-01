@@ -1,6 +1,6 @@
 # ASTRA — Unified Permission Taxonomy and Mapping Specification
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Review Draft  
 **Scope:** Memory System and Security Controller  
 **Date:** 2027-01-01
