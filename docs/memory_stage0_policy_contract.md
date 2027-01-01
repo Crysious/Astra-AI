@@ -499,3 +499,26 @@ The Security Controller retains final authorization authority.
 The Memory System is responsible for enforcing approved decisions, preserving provenance, protecting data integrity, and maintaining auditable operations.
 
 Astra must remain transparent, secure, verifiable, and accountable throughout memory creation, retrieval, modification, deletion, backup, and recovery.
+
+
+## Approved Stage 0 Governance Clarifications — 2027-01-01
+
+The following clarifications are approved and supersede any earlier wording in this document that describes these policy principles as undecided:
+
+### Timestamp representation
+
+All system timestamps use UTC ISO 8601. SQLite stores timestamps as fixed-format TEXT with exactly six fractional-second digits and a trailing `Z`, for example `2027-01-01T08:30:15.123456Z`. Timezone-naive input is rejected; input with an explicit offset is normalized to UTC. Precision finer than microseconds must not be silently rounded or truncated. Source-origin time and Astra-recorded time remain distinct. Timestamp ordering alone does not establish event order; independent identifiers or explicit ordering information are required where deterministic order matters.
+
+### Backup encryption and recovery
+
+Backup data uses authenticated encryption with an envelope-encryption structure. KEK, per-backup DEK, and HMAC reconciliation keys are separated by purpose. Key identifiers and versions are recorded without exposing secret material. The backup manifest records backup identity, format/schema versions, UTC creation time, encryption parameters, key identifier/version, and integrity information; the manifest itself is authenticated. Recovery occurs in isolation, validates integrity and schema compatibility, reapplies deletion decisions through HMAC reconciliation, and does not authorize operational cutover merely because validation succeeded. SQLite backups must represent a consistent database state, including relevant journal/WAL state where applicable.
+
+### Deletion-record retention and disposal
+
+Deletion audit records and HMAC deletion-reconciliation records are logically separate. Deletion records must not retain deleted content, unnecessary personal information, or original memory identifiers. Audit records follow separately approved audit and legal retention periods. HMAC references remain until every relevant backup and copy is verified as no longer recoverable. HMAC key rotation or retirement must preserve verification of all still-required references. Final disposal requires separate Security Controller approval, execution, verification, and audit.
+
+### SQLite migration safety
+
+The actual existing SQLite schema and stored data are authoritative inputs to final migration design. Existing-to-new mappings must be explicit; ambiguous values are isolated for review. Schema changes use explicit, versioned migrations. A verified backup is required before migration, migration is tested on a separate copy, and existing databases must never be silently recreated or overwritten. Physical schema and migration SQL remain subject to actual database inspection and separate approval.
+
+The following earlier open-decision topics are therefore resolved at the policy/design-principle level: timestamp precision and representation; backup encryption and recovery principles; deletion-record retention and disposal principles. Their remaining physical formats, algorithm parameters, key-store choices, retention periods, and operational schedules remain technical decisions where not explicitly specified above.
