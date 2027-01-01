@@ -1615,3 +1615,26 @@ Document: Memory Data Model and SQLite Implementation Specification
 Version: 1.1  
 Status: Technical Design Specification — Review Draft  
 Governing Policy: ASTRA — Memory System Stage 0 Policy Contract
+
+
+## Approved Stage 0 Governance Clarifications — 2027-01-01
+
+This addendum records approved design principles that govern this Review Draft. It does not establish implementation completion or authorize database changes.
+
+### Canonical timestamps
+
+All system timestamps use UTC ISO 8601 and are stored in SQLite as fixed-format TEXT with exactly six fractional-second digits and a trailing `Z` (for example, `2027-01-01T08:30:15.123456Z`). Timezone-naive inputs are rejected; explicit-offset inputs are normalized to UTC. Precision finer than microseconds must not be silently rounded or truncated. Source-origin time is distinct from Astra-recorded time. Timestamp ordering alone does not establish event order; use independent event identifiers or explicit ordering information where deterministic sequencing is required.
+
+### Backup and recovery
+
+Use authenticated encryption with envelope encryption. KEK, per-backup DEK, and HMAC reconciliation keys are separate by purpose. The manifest records backup identity, format/schema versions, UTC creation timestamp, encryption parameters, key identifier/version, and integrity information, and the manifest itself is authenticated. Recovery occurs in isolation, validates the backup and schema, reapplies HMAC deletion reconciliation, and preserves the existing operational database on failure. Validation and operational cutover are separate decisions. SQLite backups must capture a consistent database state, including relevant WAL/journal state where applicable.
+
+### Deletion records
+
+Deletion audit records and HMAC reconciliation records are logically separate. Do not retain deleted content, unnecessary personal information, or original memory identifiers in deletion records. Audit records follow separately approved audit/legal retention periods. HMAC references remain until all relevant backups and copies are verified as no longer recoverable. Key rotation/retirement must preserve verifiability of required references. Final disposal requires separate Security Controller approval, execution, verification, and audit.
+
+### Migration
+
+Inspect the actual SQLite database before finalizing physical schema mapping or migration SQL. Create explicit mappings; isolate ambiguous legacy values for review. Use explicit versioned migrations, verified pre-migration backups, separate-copy migration tests, data-integrity checks, and regression tests. Never silently recreate or overwrite an existing database. This addendum does not authorize a migration.
+
+These approved principles supersede earlier open-decision wording in this document only to the extent of the policy/design principles stated here. Algorithm parameters, physical manifest format, key-store location, retention periods, and other unspecified implementation details remain open.
