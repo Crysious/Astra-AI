@@ -530,3 +530,10 @@ Executor는 승인된 작업만 수행한다.
 **문서 상태:** Proposed / Review Draft  
 **버전:** 0.1  
 **최종 정책 승인:** 별도 승인 절차에 따름
+
+
+## Approved Stage 0 Timestamp Governance Clarification — 2027-01-01
+
+All system request, approval, execution, and audit timestamps use UTC ISO 8601. SQLite storage uses fixed-format TEXT with exactly six fractional-second digits and a trailing `Z`, for example `2027-01-01T08:30:15.123456Z`. Timezone-naive input is rejected; explicit-offset input is normalized to UTC. Precision finer than microseconds must not be silently rounded or truncated. Request, approval, execution, and event-recording timestamps represent distinct lifecycle events and must remain distinguishable. Source-origin time and Astra-recorded time must also remain distinct. Timestamp ordering alone does not establish event order; independent identifiers or explicit ordering information are required where deterministic sequencing matters.
+
+This clarification does not select a physical audit schema, authorization-token format, or execution-ordering implementation. It does not authorize code or database changes.
