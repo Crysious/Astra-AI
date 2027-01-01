@@ -193,9 +193,21 @@ The following operations require enhanced authorization controls:
 - Bulk memory modifications.
 - Security policy changes.
 
-Enhanced controls may include additional evidence, stricter actor validation, explicit confirmation, and separate execution authorization.
+For every high-risk operation, the following requirements are mandatory:
 
-The exact implementation mechanisms remain subject to separate approval.
+1. Requester and executor responsibilities must be distinct.
+2. The requester must not directly execute the same high-risk operation under the same authorization.
+3. The Security Controller must retain sole final operation-level authorization authority.
+4. Authorization, current role, permission, and session validity must be revalidated immediately before execution.
+5. Mandatory audit persistence failure must prevent execution.
+
+The responsibility separation requirement is mandatory and must not be interpreted as an optional enhanced control.
+
+The technical mechanism used to enforce this separation remains subject to separate design approval. Possible approaches include two independent human actors or a separately controlled technical execution component.
+
+The use of a technical execution component does not remove the requirement for distinct requester and executor responsibilities.
+
+No role, permission, session authorization, or previous approval may bypass these requirements.
 
 ## 8. Role and Permission Separation
 
@@ -232,8 +244,10 @@ The following issues require additional review:
 2. Whether ARCHIVE and RESTORE require separate lifecycle governance roles.
 3. Whether AUDIT_READ requires an independent audit role.
 4. Whether bulk operations require a separate permission category.
-5. Whether high-risk operations require approval by a second independent actor.
+5. Which technical mechanism must enforce the already-approved separation of requester and executor responsibilities for high-risk operations, including whether particular operation classes require two independent human actors or may use a separately controlled technical executor.
 6. Whether permission names should be stored as canonical strings or stable internal identifiers.
+
+The requirement for distinct requester and executor responsibilities is already established governance policy. Only its technical enforcement mechanism remains unresolved.
 
 No unresolved decision may be silently treated as approved.
 
