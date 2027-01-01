@@ -319,3 +319,14 @@ Any proposed change to an approved policy must be reviewed and approved as a pol
 ---
 
 **Core compatibility principle:** Approved policy governs behavior; technical specifications explain how that behavior may be implemented; implementation evidence must prove that the behavior is actually enforced.
+
+
+## Approved Stage 0 Decisions — Integration Update (2027-01-01)
+
+The 13 principal Stage 0 review topics have received design-level decisions or approved governing constraints. This does not mean every implementation detail is resolved, every supporting specification is fully approved, or that code, database migration, permission grants, or operational deployment is authorized.
+
+The following principles are approved and must no longer be described as undecided policy principles: UTC ISO 8601 timestamps stored in SQLite as fixed-format TEXT with six fractional digits and trailing `Z`; rejection of timezone-naive input and UTC normalization of explicit-offset input; separation of source-origin and system-recorded timestamps; independent event identifiers/order information rather than timestamp-only ordering; authenticated envelope encryption; separation of KEK, DEK, and HMAC key roles; authenticated backup manifests; isolated recovery with HMAC deletion reconciliation; logical separation of deletion audit records and HMAC reconciliation records; purpose-specific retention and controlled final disposal; and inspection-led, versioned SQLite migration with verified backups and separate-copy testing.
+
+The following remain open for dependent implementation: exact Security Controller interface/token protocol; detailed role-to-permission and scope mapping; technical enforcement of high-risk requester/executor separation; complete validity and verification transition graphs; PENDING_REVIEW roles, purposes, and evidence requirements; HMAC algorithm parameters and key-store/rotation implementation; detailed deletion handling for shared sources, relations, reviews, indexes, derived copies, and backups; physical audit-event schema and legacy-event mapping after database inspection; physical manifest format and key-store location; audit/legal retention periods; and final SQLite schema mapping and migration SQL after actual database inspection.
+
+Approved policy principles do not constitute implementation evidence or operational authorization. Existing code and database must be inspected before implementation-dependent decisions are finalized.
