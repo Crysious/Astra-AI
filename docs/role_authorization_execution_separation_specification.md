@@ -1,6 +1,6 @@
 # ASTRA — Role Authorization and Execution Separation Specification
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** Review Draft  
 **Scope:** Memory System and Security Controller  
 **Date:** 2027-01-01
@@ -70,7 +70,7 @@ The OWNER may not:
 - Override Security Controller decisions.
 - Bypass audit or recovery requirements.
 - Expand, transfer, or renew session permissions without Security Controller authorization.
-- Use a low-risk session authorization for DELETE, RESTORE, SHARE, VERIFY, or any other designated high-risk operation.
+- Use a low-risk session authorization for DELETE_REQUEST, DELETE_EXECUTE, RESTORE, SHARE, VERIFY, or any other designated high-risk operation.
 
 A limited session authorization must specify its permitted memory targets, operations, purpose, and expiry. It must be invalidated when the relevant role is revoked, permission is withdrawn, or the session expires. All operations performed under the session must be audited.
 
@@ -261,7 +261,15 @@ The following operations require enhanced separation and explicit authorization:
 - Security policy changes.
 - Bulk memory modifications.
 
-For high-risk operations, requester and executor responsibilities must be distinct. The requester must not directly execute the same high-risk operation under the same authorization. Whether a second independent human or a separately controlled technical actor is mandatory for particular high-risk classes remains subject to separate review.
+For high-risk operations:
+
+- Requester and executor responsibilities must be distinct.
+- The requester must not directly execute the same high-risk operation under the same authorization.
+- The Security Controller retains final operation-level authorization.
+- Execution-time authorization and role revalidation are mandatory.
+- Mandatory audit persistence failure must prevent execution.
+
+The requirement for distinct requester and executor responsibilities is mandatory. The technical mechanism used to enforce this separation remains subject to separate implementation review. It may involve two independent human actors or a separately controlled technical execution component, depending on the operation class and approved security design. No implementation mechanism may eliminate the requirement for distinct requester and executor responsibilities.
 
 No OWNER low-risk session authorization may be used for these operations.
 
@@ -279,7 +287,8 @@ Permitted protective actions may include:
 
 Emergency status must not automatically authorize:
 
-- DELETE or DELETE_EXECUTE.
+- DELETE_REQUEST.
+- DELETE_EXECUTE.
 - RESTORE.
 - Privilege or permission expansion.
 - Security Controller policy changes.
