@@ -252,3 +252,36 @@ Document: Security Controller Interface Contract
 Version: 1.1  
 Status: Approved Interface Contract — Technical Details Pending  
 Governing Policy: ASTRA — Memory System Stage 0 Policy Contract
+## Integrated Interface Clarifications: Request Identity, Scope, and Execution Responsibility
+
+The logical interface must preserve the distinction between the original requesting actor, the Security Controller's authorization decision, and the component that executes the approved operation.
+
+### Request and Decision Context
+
+The authorization request and its associated decision must make it possible to validate, as applicable:
+
+- The original responsible requester and authenticated actor identity.
+- The role under which request eligibility is claimed.
+- The exact operation and permission category.
+- The target reference and access scope.
+- The stated purpose and required supporting evidence.
+- The component proposing or coordinating execution, where distinct from the requester.
+- The correlation between the request, authorization decision, execution attempt, and audit events.
+
+A forwarding or coordinating component must not replace the original requester identity. The MEMORY_GOVERNANCE_CONTROLLER does not gain independent request eligibility or final authorization authority merely by preparing or transmitting a request.
+
+### Scope and Data Minimization
+
+The SECURITY_CONTROLLER has no default access to ordinary memory-body content. The interface should provide only the minimum decision-relevant metadata required by policy. Any metadata access must be purpose-bound, minimized, and separately specified; it must not be treated as general READ permission.
+
+The interface must preserve the distinction between PRIVATE, SHARED, and ASTRA_INTERNAL targets and must not infer access from possession of a target reference or scope label.
+
+### High-Risk Execution Responsibility
+
+For high-risk operations, the interface and associated audit evidence must support verification that requester and executor responsibilities are held by distinct actual responsible actors or by an independently controlled technical execution component. Different role names, account aliases, or component labels alone are insufficient.
+
+If independence cannot be established, authorization must be DENIED or INDETERMINATE and execution prohibited. The SECURITY_CONTROLLER's approval authority does not itself grant execution authority.
+
+The common enhanced-control baseline includes DELETE_EXECUTE, RESTORE, VERIFY status changes, SHARE grants or scope changes, BACKUP, AUDIT_READ, bulk memory modifications, and security-policy changes. The specific technical proof mechanism, token fields, and transport representation remain open for separate technical review and approval.
+
+Shared-access removal by a recipient is distinct from deletion of the original memory and must not be inferred from DELETE_REQUEST. Its operation and permission mapping require explicit definition before implementation.
