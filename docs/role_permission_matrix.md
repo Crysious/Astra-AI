@@ -421,3 +421,40 @@ The Memory Governance Controller must execute only operations that have been exp
 Emergency procedures may support protective containment only and must not bypass authorization requirements.
 
 Astra must preserve the separation between requesting, authorizing, governing policy changes, and executing throughout the entire Memory System lifecycle.
+## 13. Integrated Role, Scope, and Responsibility Clarifications
+
+This section clarifies the interpretation of the existing matrix. It does not grant new permissions or authorize implementation.
+
+### 13.1 Request Eligibility Is Not Execution Authority
+
+The request-eligibility matrix must not be interpreted as an execution-permission matrix. A role's ability to submit or coordinate a request does not itself authorize execution.
+
+- The SECURITY_CONTROLLER is the final authorization authority. Its authority to decide does not make it an ordinary requester or executor of memory operations.
+- The MEMORY_GOVERNANCE_CONTROLLER is primarily an execution and coordination component. It must act on an authorization request from the original responsible requester or preserve that requester's identity and responsibility when forwarding a request. It does not acquire independent requester eligibility merely by preparing or transmitting the request.
+- Any existing matrix entry that appears to give either controller blanket request eligibility must be interpreted subject to these restrictions. A future change to the underlying permission taxonomy or request eligibility requires separate approval.
+
+### 13.2 Access-Scope Boundaries
+
+Role eligibility is always bounded by the target's access scope:
+
+- OWNER: only the OWNER's own PRIVATE targets, except where a separate, explicit sharing or governance rule applies.
+- AUTHORIZED_RECIPIENT: only the exact targets and operations explicitly shared with that recipient, for the duration and conditions of the share. Shared access does not confer ownership or authority over the original memory.
+- ASTRA_INTERNAL_SERVICE: only explicitly designated ASTRA_INTERNAL targets and approved service purposes. It has no implied access to PRIVATE or SHARED targets.
+- MEMORY_REVIEWER: only explicitly designated review targets and the approved review purpose; review access does not grant general READ or VERIFY authority.
+- MEMORY_GOVERNANCE_CONTROLLER: only the targets and operations covered by a valid authorization and its execution responsibilities.
+- SECURITY_CONTROLLER: no default access to ordinary memory bodies. It may receive only the minimum decision-relevant metadata permitted by a separately defined interface and policy.
+- GOVERNANCE_AUTHORITY: no ordinary memory access or Memory System execution authority.
+
+### 13.3 Shared-Access Removal Is Not Memory Deletion
+
+An AUTHORIZED_RECIPIENT's request to stop or remove their own shared access must not be interpreted as a request to delete, archive, or alter the original memory. The existing DELETE_REQUEST entry does not independently establish a new shared-access-removal permission. The operation type and authorization path for shared-access removal require explicit definition before implementation.
+
+### 13.4 Actual-Actor Separation for High-Risk Operations
+
+For high-risk operations, requester/executor separation is evaluated using the actual responsible actor and independently controlled execution boundary, not merely role names, service labels, or account aliases. Holding multiple roles does not establish independence. If independence cannot be verified, the result must be DENIED or INDETERMINATE and execution is prohibited.
+
+### 13.5 Unified High-Risk Classification
+
+The shared baseline for enhanced controls includes DELETE_EXECUTE, RESTORE, VERIFY status changes, SHARE grants or scope changes, BACKUP, AUDIT_READ, bulk memory modifications, and security-policy changes. Read-only access to audit data remains subject to its own least-privilege controls. This classification does not by itself settle whether a second human approval is required for any particular operation.
+
+No clarification in this section overrides the Security Controller's final authorization authority, execution-time revalidation, mandatory audit controls, or any other previously approved governance requirement.
