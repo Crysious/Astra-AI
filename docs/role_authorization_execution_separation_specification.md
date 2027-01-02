@@ -358,3 +358,17 @@ The GOVERNANCE_AUTHORITY provides independent governance review for Security Con
 The Memory Governance Controller must execute only operations that have been explicitly approved and remain valid at execution time. Emergency procedures may support protective containment only and must not bypass authorization requirements.
 
 Astra must preserve the separation between requesting, authorizing, governing policy changes, and executing throughout the entire Memory System lifecycle.
+## Integrated Clarification: Separation by Actual Responsible Actor
+
+The requester/executor separation requirement applies to the actual responsible actor and control boundary, not merely to the role names or technical labels presented in a request.
+
+1. A single human or service principal must not satisfy both requester and executor responsibilities for the same high-risk operation by switching roles, accounts, aliases, sessions, or component names.
+2. A technical executor may be treated as independent only when its identity, control boundary, authorization constraints, and execution evidence can be independently verified and audited.
+3. A component that merely forwards, prepares, or coordinates a request must preserve the original requester's identity and responsibility. Forwarding does not create a new independent requester.
+4. The MEMORY_GOVERNANCE_CONTROLLER is an execution/coordination component and must not convert its execution role into independent request eligibility or final authorization authority.
+5. The SECURITY_CONTROLLER remains the final authorization authority and receives no execution authority merely by issuing an approval.
+6. If actual-actor independence cannot be established, the operation must be DENIED or INDETERMINATE and must not execute.
+
+The common high-risk baseline includes DELETE_EXECUTE, RESTORE, VERIFY status changes, SHARE grants or scope changes, BACKUP, AUDIT_READ, bulk memory modifications, and security-policy changes. This baseline does not itself determine whether a second human approval is required for a particular operation.
+
+These clarifications do not select the concrete technical mechanism for proving independent control. That mechanism remains an implementation decision requiring separate review and approval.
