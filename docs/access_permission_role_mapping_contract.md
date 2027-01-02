@@ -415,3 +415,32 @@ It does not authorize:
 All technical implementation must undergo separate review, testing, and explicit approval.
 
 Any implementation must remain consistent with the approved Security Controller interface and related authorization specifications.
+## Integrated Clarifications: Role Eligibility, Access Scope, and Shared Access
+
+This section clarifies how role eligibility and access scopes interact. It does not grant permissions or authorize implementation.
+
+### Role Eligibility and Scope Must Both Be Satisfied
+
+A request is eligible only when both the role's approved request eligibility and the target's permitted access scope are satisfied. Neither a role assignment nor a scope label is sufficient by itself to authorize access.
+
+- OWNER access is limited to the OWNER's own PRIVATE targets, subject to separately approved sharing and governance rules.
+- AUTHORIZED_RECIPIENT access is limited to the exact targets, operations, purpose, and validity period explicitly granted through sharing. SHARED access does not transfer ownership or create permission to modify, verify, archive, delete, or reshare the original memory.
+- ASTRA_INTERNAL_SERVICE access is limited to explicitly designated ASTRA_INTERNAL targets and approved service purposes. Internal identity does not imply access to PRIVATE or SHARED data.
+- MEMORY_REVIEWER access is limited to explicitly designated review targets and purposes. REVIEW does not itself grant general READ or completed VERIFY authority.
+- MEMORY_GOVERNANCE_CONTROLLER access is limited to the target and operation constraints of a valid authorization being executed or coordinated.
+- SECURITY_CONTROLLER has no default access to ordinary memory content. Any decision-relevant metadata access must be separately specified, minimized, purpose-bound, and authorized; it must not be treated as general READ permission.
+- GOVERNANCE_AUTHORITY has no default ordinary memory-content access and no Memory System operation execution authority.
+
+### Controller Responsibilities
+
+The SECURITY_CONTROLLER makes the final authorization decision. The MEMORY_GOVERNANCE_CONTROLLER coordinates and executes only within a valid decision and must preserve the identity and responsibility of the original requester. Neither component may expand the approved target, purpose, operation, or scope.
+
+### Shared-Access Removal
+
+Removal of an AUTHORIZED_RECIPIENT's own shared access is distinct from deletion or modification of the original memory. It must not be inferred from DELETE_REQUEST. A dedicated operation type, permission mapping, and audit treatment must be explicitly defined and approved before implementation.
+
+### High-Risk Responsibility Separation
+
+High-risk requester/executor separation is assessed against the actual responsible actor and the independently controlled execution boundary. Different role names or service aliases held or controlled by the same actor do not establish independence. Unverifiable separation requires DENIED or INDETERMINATE and prohibits execution.
+
+The common enhanced-control baseline includes DELETE_EXECUTE, RESTORE, VERIFY status changes, SHARE grants or scope changes, BACKUP, AUDIT_READ, bulk memory modifications, and security-policy changes. Operation-specific approval requirements remain subject to separate policy decisions.
