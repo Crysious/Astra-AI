@@ -161,3 +161,32 @@ This document defines a logical authorization evaluation process.
 It does not authorize implementation of an authentication system, policy engine, database changes, or deletion functionality.
 
 All implementation requires separate technical review and explicit approval.
+## Integrated Clarifications: Role Eligibility, Scope, and Actual-Actor Separation
+
+The policy evaluation process must distinguish role eligibility, data-access scope, final authorization, and execution authority. All applicable conditions must be satisfied; none substitutes for another.
+
+### Role and Scope Evaluation
+
+After authenticating the actor and validating the current role assignment, the evaluator must establish that the role is eligible to submit the requested operation. It must then validate the exact target, access scope, purpose, and evidence.
+
+The following scope boundaries apply:
+
+- OWNER: own PRIVATE targets, subject to separately approved sharing and governance rules.
+- AUTHORIZED_RECIPIENT: only explicitly shared targets and operations, within the share's validity and restrictions.
+- ASTRA_INTERNAL_SERVICE: only designated ASTRA_INTERNAL targets and approved service purposes.
+- MEMORY_REVIEWER: only designated review targets and purposes.
+- MEMORY_GOVERNANCE_CONTROLLER: only constraints covered by a valid authorization for coordination or execution; forwarding must preserve the original requester's identity.
+- SECURITY_CONTROLLER: no default ordinary memory-body access; only separately specified minimum decision-relevant metadata may be considered.
+- GOVERNANCE_AUTHORITY: no ordinary memory access or Memory System execution authority.
+
+Shared access does not transfer ownership. A recipient's request to remove their own shared access is not a deletion request against the original memory and must not be inferred from DELETE_REQUEST.
+
+### Controller and Execution Separation
+
+The SECURITY_CONTROLLER alone makes the final authorization decision for protected operations. The MEMORY_GOVERNANCE_CONTROLLER coordinates and executes only within the approved constraints and cannot create or expand authorization.
+
+For high-risk operations, requester/executor separation must be evaluated using the actual responsible actor and independently controlled execution boundary. Multiple roles, account aliases, sessions, or component labels do not establish independence when they are controlled by the same responsible actor. If separation cannot be verified, return DENIED or INDETERMINATE and prohibit execution.
+
+The common enhanced-control baseline includes DELETE_EXECUTE, RESTORE, VERIFY status changes, SHARE grants or scope changes, BACKUP, AUDIT_READ, bulk memory modifications, and security-policy changes. Whether a particular operation additionally requires a second human approval remains a separate policy decision.
+
+These clarifications preserve the existing fail-closed behavior, execution-time revalidation, and mandatory audit requirements.
